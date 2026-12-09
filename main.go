@@ -4,6 +4,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -45,7 +46,8 @@ func main() {
 	var outPath string
 	var showVersion bool
 	fs.BoolVar(&opts.PublicOnly, "pub", false, "emit the public key only")
-	fs.BoolVar(&opts.AddKid, "kid", false, "add an RFC 7638 thumbprint as \"kid\" (PEM -> JWK)")
+	fs.StringVar(&opts.Kid, "kid", "", "set the JWK \"kid\" to this value (PEM -> JWK)")
+	fs.BoolVar(&opts.AddKid, "thumbprint", false, "set the JWK \"kid\" to its RFC 7638 thumbprint (PEM -> JWK)")
 	fs.Var(&extras, "add", "extra JWK member name=value; repeatable, JSON values accepted (PEM -> JWK)")
 	fs.BoolVar(&opts.Compact, "compact", false, "single-line JSON output (PEM -> JWK)")
 	fs.BoolVar(&opts.Traditional, "traditional", false, "PKCS#1 / SEC1 PEM for RSA and EC instead of PKCS#8 (JWK -> PEM)")
@@ -75,6 +77,9 @@ Options:
 		return
 	}
 	opts.Extras = extras
+	if opts.Kid != "" && opts.AddKid {
+		fatal(errors.New("-kid and -thumbprint are mutually exclusive"))
+	}
 
 	var input []byte
 	var err error

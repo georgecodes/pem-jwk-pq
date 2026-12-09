@@ -311,6 +311,17 @@ func TestExtrasAndKid(t *testing.T) {
 	if strings.Join(order, ",") != "kty,alg,pub,priv,use,key_ops,kid" {
 		t.Fatalf("unexpected member order %v", order)
 	}
+
+	// An explicit kid is used verbatim and takes precedence over -thumbprint
+	// and over a kid supplied via extras.
+	k = toJWK(t, "ec-P-256.pub.pem", Options{Kid: "my-key", AddKid: true, Extras: []jwk.Member{{Key: "kid", Value: "other"}}})
+	if k.String("kid") != "my-key" {
+		t.Fatalf("kid = %q, want my-key", k.String("kid"))
+	}
+	k = toJWK(t, "ec-P-256.pub.pem", Options{})
+	if k.Has("kid") {
+		t.Fatal("kid should be absent by default")
+	}
 }
 
 func TestErrors(t *testing.T) {

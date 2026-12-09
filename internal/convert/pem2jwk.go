@@ -22,7 +22,10 @@ import (
 type Options struct {
 	// PublicOnly strips private material from the output.
 	PublicOnly bool
-	// AddKid adds an RFC 7638 thumbprint as "kid" when converting to JWK.
+	// Kid sets the "kid" member to this value when converting to JWK.
+	Kid string
+	// AddKid adds an RFC 7638 thumbprint as "kid" when converting to JWK, if
+	// no kid has been set otherwise.
 	AddKid bool
 	// Extras are additional members appended to every JWK produced.
 	Extras []jwk.Member
@@ -45,6 +48,9 @@ func PEMToJWK(block *pem.Block, opts Options) (*jwk.Key, error) {
 	}
 	for _, m := range opts.Extras {
 		k.Set(m.Key, m.Value)
+	}
+	if opts.Kid != "" {
+		k.Set("kid", opts.Kid)
 	}
 	if opts.AddKid && !k.Has("kid") {
 		tp, err := k.Thumbprint()

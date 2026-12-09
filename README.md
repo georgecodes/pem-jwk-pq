@@ -43,7 +43,8 @@ publication.
 
 ```
 -pub           emit the public key only
--kid           add an RFC 7638 thumbprint as "kid" (PEM -> JWK)
+-kid value     set "kid" to this value (PEM -> JWK)
+-thumbprint    set "kid" to the key's RFC 7638 thumbprint (PEM -> JWK)
 -add k=v       extra JWK member; repeatable, JSON values accepted (PEM -> JWK)
 -compact       single-line JSON (PEM -> JWK)
 -traditional   PKCS#1 / SEC1 PEM for RSA and EC instead of PKCS#8 (JWK -> PEM)
@@ -52,7 +53,7 @@ publication.
 
 ```sh
 # Public JWK with a thumbprint kid and use=sig, from an ML-DSA private key
-$ pem-jwk-pq -pub -kid -add use=sig mldsa65.pem
+$ pem-jwk-pq -pub -thumbprint -add use=sig mldsa65.pem
 {
   "kty": "AKP",
   "alg": "ML-DSA-65",
@@ -60,6 +61,9 @@ $ pem-jwk-pq -pub -kid -add use=sig mldsa65.pem
   "use": "sig",
   "kid": "…"
 }
+
+# Or name the key yourself
+$ pem-jwk-pq -kid signing-2026 mldsa65.pem
 
 # Back to PEM, in the pem-jwk style PKCS#1 form for RSA
 $ pem-jwk-pq -traditional rsa.jwk
@@ -102,3 +106,7 @@ the interoperability oracle: every private key must yield the same public key
 OpenSSL derives, and canonical PEM must round-trip byte for byte. The RFC 9964
 example key, the RFC 8032 Ed448 and RFC 7748 X448 vectors, and the RFC 7638
 thumbprint example are also checked.
+
+## Licence
+
+Apache License 2.0. See [LICENSE](LICENSE).
