@@ -1,0 +1,56 @@
+version: 2
+
+project_name: pem-jwk-pq
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: pem-jwk-pq
+    main: .
+    binary: pem-jwk-pq
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: default
+    formats: [tar.gz]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+
+release:
+  github:
+    owner: georgecodes
+    name: pem-jwk-pq
+  footer: |
+    ---
+    Install with `go install github.com/georgecodes/pem-jwk-pq@{{ .Tag }}` or grab a binary above.

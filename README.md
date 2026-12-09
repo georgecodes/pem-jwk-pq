@@ -77,15 +77,19 @@ $ pem-jwk-pq -traditional rsa.jwk
 - Encrypted PEM is not supported. Decrypt with `openssl pkey` first.
 - `secp256k1`, `oct` keys and multi-prime RSA are not supported.
 
-## Build
+## Install
 
-Requires Go 1.26 or later (for `crypto/mldsa`).
+Prebuilt binaries for macOS, Linux and Windows (amd64 and arm64) are on the
+[releases page](https://github.com/georgecodes/pem-jwk-pq/releases), with a
+`checksums.txt` alongside. Or, with Go 1.26 or later:
 
 ```sh
 go install github.com/georgecodes/pem-jwk-pq@latest
 ```
 
-Or from a checkout:
+## Build
+
+From a checkout:
 
 ```sh
 make build         # ./pem-jwk-pq for this machine
